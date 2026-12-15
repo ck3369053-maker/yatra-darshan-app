@@ -94,13 +94,14 @@ fun HomeScreen(
             uiState.filteredPlaces.map { listOf(it) }
         }
 
-        LazyColumn(
-            contentPadding = PaddingValues(bottom = 28.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-            modifier = Modifier
-                .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background)
-        ) {
+        Box(modifier = Modifier.fillMaxSize()) {
+            LazyColumn(
+                contentPadding = PaddingValues(bottom = 28.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(MaterialTheme.colorScheme.background)
+            ) {
             // 1. Signature Blue-Green Gradient Hero Header + Search Bar
             item(key = "hero_header") {
                 Box(
@@ -505,6 +506,16 @@ fun HomeScreen(
                     }
                 }
             }
+            }
+
+            // Subtle status-bar scrim so scrolling content stays legible beneath system icons
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .align(Alignment.TopCenter)
+                    .background(Color.Black.copy(alpha = 0.24f))
+                    .statusBarsPadding()
+            )
         }
     }
 }
