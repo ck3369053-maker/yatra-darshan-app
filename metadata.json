@@ -1,0 +1,6 @@
+{
+  "name": "YatraDarshan",
+  "description": "Bilingual English & Hindi tourist place discovery app for India, Nepal, Bhutan, and Sri Lanka.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
