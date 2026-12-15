@@ -6,12 +6,13 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 
 @Database(
-    entities = [FavoritePlaceEntity::class],
-    version = 1,
+    entities = [FavoritePlaceEntity::class, PlacePhotoCacheEntity::class],
+    version = 2,
     exportSchema = false
 )
 abstract class YatraDatabase : RoomDatabase() {
     abstract fun favoriteDao(): FavoriteDao
+    abstract fun placePhotoCacheDao(): PlacePhotoCacheDao
 
     companion object {
         @Volatile
@@ -23,7 +24,10 @@ abstract class YatraDatabase : RoomDatabase() {
                     context.applicationContext,
                     YatraDatabase::class.java,
                     "yatradarshan_db"
-                ).build().also { INSTANCE = it }
+                )
+                    .fallbackToDestructiveMigration(dropAllTables = false)
+                    .build()
+                    .also { INSTANCE = it }
             }
         }
     }

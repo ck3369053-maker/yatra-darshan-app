@@ -5,9 +5,11 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.data.local.UserPreferencesRepository
 import com.example.data.local.YatraDatabase
+import com.example.data.media.PlacePhotoService
 import com.example.data.model.AppLanguage
 import com.example.data.model.Country
 import com.example.data.model.PlaceCategory
+import com.example.data.model.ResolvedPhoto
 import com.example.data.model.ThemeMode
 import com.example.data.model.TouristPlace
 import com.example.data.model.UserCoordinates
@@ -18,7 +20,11 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
+import java.util.Collections
 
 data class YatraUiState(
     val language: AppLanguage = AppLanguage.ENGLISH,
@@ -35,7 +41,9 @@ data class YatraUiState(
     val isLocating: Boolean = false,
     val selectedMapPlaceId: String? = null,
     val mapCountryFilter: Country? = null,
-    val mapCategoryFilter: PlaceCategory? = null
+    val mapCategoryFilter: PlaceCategory? = null,
+    val placePhotos: Map<String, List<ResolvedPhoto>> = emptyMap(),
+    val loadingGalleryPlaceIds: Set<String> = emptySet()
 ) {
     fun distanceKmFor(place: TouristPlace): Int? {
         val loc = userLocation ?: return null
@@ -69,18 +77,29 @@ private data class LocationState(
     val isLocating: Boolean = false
 )
 
+private data class PhotoState(
+    val photosByPlaceId: Map<String, List<ResolvedPhoto>> = emptyMap(),
+    val loadingGalleryIds: Set<String> = emptySet()
+)
+
 class YatraViewModel(application: Application) : AndroidViewModel(application) {
 
     private val database = YatraDatabase.getInstance(application)
     private val placeRepository = PlaceRepository(database.favoriteDao())
+    private val photoService = PlacePhotoService(database.placePhotoCacheDao())
     private val preferencesRepository = UserPreferencesRepository(application)
 
     private val filterState = MutableStateFlow(FilterState())
     private val locationState = MutableStateFlow(
         LocationState(hasLocationPermission = LocationHelper.hasLocationPermission(application))
     )
+    private val photoState = MutableStateFlow(PhotoState())
 
-    val uiState: StateFlow<YatraUiState> = combine(
+    private val heroSemaphore = Semaphore(permits = 4)
+    private val requestedHeroIds = Collections.synchronizedSet(HashSet<String>())
+    private val requestedFullGalleryIds = Collections.synchronizedSet(HashSet<String>())
+
+    private val coreStateFlow = combine(
         preferencesRepository.languageFlow,
         preferencesRepository.themeModeFlow,
         placeRepository.favoritePlaceIds,
@@ -123,6 +142,16 @@ class YatraViewModel(application: Application) : AndroidViewModel(application) {
             mapCountryFilter = filters.mapCountryFilter,
             mapCategoryFilter = filters.mapCategoryFilter
         )
+    }
+
+    val uiState: StateFlow<YatraUiState> = combine(
+        coreStateFlow,
+        photoState
+    ) { core, photos ->
+        core.copy(
+            placePhotos = photos.photosByPlaceId,
+            loadingGalleryPlaceIds = photos.loadingGalleryIds
+        )
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),
@@ -137,9 +166,70 @@ class YatraViewModel(application: Application) : AndroidViewModel(application) {
         if (LocationHelper.hasLocationPermission(application)) {
             refreshLocation()
         }
+        viewModelScope.launch {
+            val cached = photoService.preloadCachedIntoMemory()
+            if (cached.isNotEmpty()) {
+                photoState.update { current ->
+                    current.copy(photosByPlaceId = current.photosByPlaceId + cached)
+                }
+            }
+            // Prefetch initial visible cards smoothly
+            placeRepository.allPlaces.take(8).forEach { place ->
+                ensureHeroPhotoLoaded(place)
+            }
+        }
     }
 
     fun getPlaceById(placeId: String): TouristPlace? = placeRepository.getPlaceById(placeId)
+
+    fun ensureHeroPhotoLoaded(place: TouristPlace) {
+        val existing = photoState.value.photosByPlaceId[place.id]
+        if (!existing.isNullOrEmpty()) return
+        if (!requestedHeroIds.add(place.id)) return
+
+        viewModelScope.launch {
+            val photos = heroSemaphore.withPermit {
+                photoService.fetchHeroPhoto(place)
+            }
+            if (photos.isNotEmpty()) {
+                photoState.update { current ->
+                    val currentForPlace = current.photosByPlaceId[place.id].orEmpty()
+                    if (currentForPlace.size >= photos.size) {
+                        current
+                    } else {
+                        current.copy(photosByPlaceId = current.photosByPlaceId + (place.id to photos))
+                    }
+                }
+            } else {
+                // Allow retry later if network was temporarily unavailable
+                requestedHeroIds.remove(place.id)
+            }
+        }
+    }
+
+    fun ensureFullGalleryLoaded(place: TouristPlace) {
+        val existing = photoState.value.photosByPlaceId[place.id]
+        if (existing != null && existing.size >= 6) return
+        if (!requestedFullGalleryIds.add(place.id)) return
+
+        viewModelScope.launch {
+            photoState.update { it.copy(loadingGalleryIds = it.loadingGalleryIds + place.id) }
+            try {
+                val gallery = photoService.fetchFullGallery(place)
+                if (gallery.isNotEmpty()) {
+                    photoState.update { current ->
+                        current.copy(photosByPlaceId = current.photosByPlaceId + (place.id to gallery))
+                    }
+                }
+                if (gallery.size < 5) {
+                    // Allow retry on next visit if network failed partially
+                    requestedFullGalleryIds.remove(place.id)
+                }
+            } finally {
+                photoState.update { it.copy(loadingGalleryIds = it.loadingGalleryIds - place.id) }
+            }
+        }
+    }
 
     fun toggleLanguage() {
         val next = uiState.value.language.toggle()

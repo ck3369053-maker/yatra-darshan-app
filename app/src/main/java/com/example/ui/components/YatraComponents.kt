@@ -1,11 +1,11 @@
 package com.example.ui.components
 
-import androidx.annotation.DrawableRes
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -47,18 +47,20 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -84,27 +86,75 @@ fun categoryIcon(category: PlaceCategory): ImageVector = when (category) {
     PlaceCategory.MUSEUMS -> Icons.Rounded.Museum
 }
 
+/**
+ * Renders a verified destination photo from Wikimedia/Wikipedia over an atmospheric
+ * category-themed scenic backdrop. Never substitutes another landmark photo on error.
+ */
 @Composable
 fun PlacePhotoImage(
-    remoteUrl: String,
-    @DrawableRes fallbackDrawable: Int,
+    photoUrl: String?,
+    category: PlaceCategory,
     contentDescription: String,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
-    val fallbackPainter = painterResource(id = fallbackDrawable)
-    AsyncImage(
-        model = ImageRequest.Builder(context)
-            .data(remoteUrl)
-            .crossfade(true)
-            .build(),
-        contentDescription = contentDescription,
-        placeholder = fallbackPainter,
-        error = fallbackPainter,
-        fallback = fallbackPainter,
-        contentScale = ContentScale.Crop,
-        modifier = modifier
+    val baseColor = categoryColor(category)
+    val deepColor = Color(
+        red = (baseColor.red * 0.42f).coerceIn(0f, 1f),
+        green = (baseColor.green * 0.46f).coerceIn(0f, 1f),
+        blue = (baseColor.blue * 0.55f).coerceIn(0f, 1f),
+        alpha = 1f
     )
+
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = modifier.background(
+            Brush.linearGradient(
+                colors = listOf(deepColor, baseColor.copy(alpha = 0.85f))
+            )
+        )
+    ) {
+        // Subtle stylized topographic horizon behind loading/offline state
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val w = size.width
+            val h = size.height
+            drawCircle(
+                color = Color.White.copy(alpha = 0.08f),
+                radius = w * 0.32f,
+                center = Offset(w * 0.82f, h * 0.24f)
+            )
+            val ridge = Path().apply {
+                moveTo(0f, h * 0.78f)
+                lineTo(w * 0.28f, h * 0.56f)
+                lineTo(w * 0.56f, h * 0.72f)
+                lineTo(w * 0.80f, h * 0.48f)
+                lineTo(w, h * 0.66f)
+                lineTo(w, h)
+                lineTo(0f, h)
+                close()
+            }
+            drawPath(path = ridge, color = Color.Black.copy(alpha = 0.16f))
+        }
+
+        Icon(
+            imageVector = categoryIcon(category),
+            contentDescription = null,
+            tint = Color.White.copy(alpha = 0.36f),
+            modifier = Modifier.size(44.dp)
+        )
+
+        if (!photoUrl.isNullOrBlank()) {
+            AsyncImage(
+                model = ImageRequest.Builder(context)
+                    .data(photoUrl)
+                    .crossfade(true)
+                    .build(),
+                contentDescription = contentDescription,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize()
+            )
+        }
+    }
 }
 
 @Composable
@@ -262,12 +312,19 @@ fun DestinationCard(
     language: AppLanguage,
     isFavorite: Boolean,
     distanceKm: Int?,
+    heroPhotoUrl: String?,
+    onRequestHeroPhoto: () -> Unit,
     onClick: () -> Unit,
     onToggleFavorite: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val catColor = categoryColor(place.category)
-    val primaryPhoto = place.gallery.firstOrNull()
+
+    LaunchedEffect(place.id, heroPhotoUrl) {
+        if (heroPhotoUrl == null) {
+            onRequestHeroPhoto()
+        }
+    }
 
     Card(
         onClick = onClick,
@@ -289,8 +346,8 @@ fun DestinationCard(
                     .aspectRatio(16f / 10f)
             ) {
                 PlacePhotoImage(
-                    remoteUrl = primaryPhoto?.remoteUrl.orEmpty(),
-                    fallbackDrawable = place.heroDrawable,
+                    photoUrl = heroPhotoUrl,
+                    category = place.category,
                     contentDescription = place.name.get(language),
                     modifier = Modifier.fillMaxSize()
                 )

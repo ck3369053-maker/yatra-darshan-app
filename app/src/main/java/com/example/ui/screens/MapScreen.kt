@@ -53,6 +53,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -138,6 +139,7 @@ fun MapScreen(
     onToggleFavorite: (String) -> Unit,
     onOpenPlaceDetail: (String) -> Unit,
     onRequestLocation: () -> Unit,
+    onRequestHeroPhoto: (TouristPlace) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -284,14 +286,14 @@ fun MapScreen(
                 val pinPos = project(place.latitude, place.longitude)
                 val pinColor = categoryColor(place.category)
                 val pinScale by animateFloatAsState(
-                    targetValue = if (isSelected) 1.32f else 1.0f,
+                    targetValue = if (isSelected) 1.38f else 1.0f,
                     animationSpec = spring(
                         dampingRatio = Spring.DampingRatioMediumBouncy,
                         stiffness = Spring.StiffnessMedium
                     ),
                     label = "pinScale"
                 )
-                val halfSizePx = with(density) { 18.dp.toPx() }
+                val halfSizePx = with(density) { 14.dp.toPx() }
 
                 Box(
                     contentAlignment = Alignment.Center,
@@ -303,8 +305,8 @@ fun MapScreen(
                             )
                         }
                         .scale(pinScale)
-                        .size(36.dp)
-                        .shadow(if (isSelected) 8.dp else 3.dp, CircleShape)
+                        .size(28.dp)
+                        .shadow(if (isSelected) 8.dp else 2.dp, CircleShape)
                         .clip(CircleShape)
                         .background(if (isSelected) MaterialTheme.colorScheme.tertiary else pinColor)
                         .clickable { onSelectPlace(place.id) }
@@ -313,7 +315,7 @@ fun MapScreen(
                     Box(
                         contentAlignment = Alignment.Center,
                         modifier = Modifier
-                            .size(30.dp)
+                            .size(23.dp)
                             .clip(CircleShape)
                             .background(Color.White.copy(alpha = if (isSelected) 0.25f else 0.14f))
                     ) {
@@ -321,7 +323,7 @@ fun MapScreen(
                             imageVector = categoryIcon(place.category),
                             contentDescription = place.name.get(language),
                             tint = Color.White,
-                            modifier = Modifier.size(17.dp)
+                            modifier = Modifier.size(14.dp)
                         )
                     }
                 }
@@ -439,11 +441,18 @@ fun MapScreen(
                 .padding(horizontal = 16.dp, vertical = 14.dp)
         ) {
             selectedPlace?.let { place ->
+                val heroUrl = uiState.placePhotos[place.id]?.firstOrNull()?.url
+                LaunchedEffect(place.id, heroUrl) {
+                    if (heroUrl == null) {
+                        onRequestHeroPhoto(place)
+                    }
+                }
                 MapPlacePreviewCard(
                     place = place,
                     language = language,
                     isFavorite = uiState.favoriteIds.contains(place.id),
                     distanceKm = uiState.distanceKmFor(place),
+                    heroPhotoUrl = heroUrl,
                     onClose = { onSelectPlace(null) },
                     onToggleFavorite = { onToggleFavorite(place.id) },
                     onViewDetails = { onOpenPlaceDetail(place.id) },
@@ -541,6 +550,7 @@ private fun MapPlacePreviewCard(
     language: AppLanguage,
     isFavorite: Boolean,
     distanceKm: Int?,
+    heroPhotoUrl: String?,
     onClose: () -> Unit,
     onToggleFavorite: () -> Unit,
     onViewDetails: () -> Unit,
@@ -562,8 +572,8 @@ private fun MapPlacePreviewCard(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 PlacePhotoImage(
-                    remoteUrl = place.gallery.firstOrNull()?.remoteUrl.orEmpty(),
-                    fallbackDrawable = place.heroDrawable,
+                    photoUrl = heroPhotoUrl,
+                    category = place.category,
                     contentDescription = place.name.get(language),
                     modifier = Modifier
                         .size(76.dp)

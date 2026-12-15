@@ -1,7 +1,5 @@
 package com.example.data.model
 
-import androidx.annotation.DrawableRes
-
 enum class AppLanguage(val code: String) {
     ENGLISH("en"),
     HINDI("hi");
@@ -61,10 +59,9 @@ data class HowToReach(
     val bus: LocalizedText
 )
 
-data class GalleryItem(
-    @DrawableRes val fallbackDrawable: Int,
-    val remoteUrl: String,
-    val caption: LocalizedText
+data class ResolvedPhoto(
+    val url: String,
+    val caption: String
 )
 
 data class TouristPlace(
@@ -74,18 +71,18 @@ data class TouristPlace(
     val name: LocalizedText,
     val region: LocalizedText,
     val tagline: LocalizedText,
-    val description: LocalizedText,
-    val history: LocalizedText,
+    val overview: LocalizedText,
+    val historyAndOrigin: LocalizedText,
+    val currentScenarioAndCulture: LocalizedText,
+    val travelTipsAndHighlights: LocalizedText,
     val bestTimeToVisit: LocalizedText,
-    val timings: LocalizedText,
-    val entryFee: LocalizedText,
     val howToReach: HowToReach,
     val nearbyAttractions: List<LocalizedText>,
     val latitude: Double,
     val longitude: Double,
     val rating: Double,
-    @DrawableRes val heroDrawable: Int,
-    val gallery: List<GalleryItem>
+    val wikiTitle: String,
+    val commonsQuery: String
 )
 
 data class UserCoordinates(
@@ -104,7 +101,6 @@ object BilingualUi {
     val navFavorites = LocalizedText("Favorites", "पसंदीदा")
 
     val allCountries = LocalizedText("All", "सभी")
-    val allCategories = LocalizedText("All Categories", "सभी श्रेणियाँ")
     val searchPlaceholder = LocalizedText(
         "Search place, state, or country...",
         "स्थान, राज्य या देश खोजें..."
@@ -141,12 +137,18 @@ object BilingualUi {
     private fun formatNumber(value: Int): String =
         java.text.NumberFormat.getIntegerInstance().format(value)
 
-    // Detail screen labels
-    val aboutSection = LocalizedText("About This Place", "इस स्थान के बारे में")
-    val historySection = LocalizedText("History & Heritage", "इतिहास और विरासत")
-    val bestTimeLabel = LocalizedText("Best Time", "सर्वोत्तम समय")
-    val timingsLabel = LocalizedText("Timings", "खुलने का समय")
-    val entryFeeLabel = LocalizedText("Entry Fee", "प्रवेश शुल्क")
+    // Detail screen long-form guide labels (No Timings or Entry Fee)
+    val overviewSection = LocalizedText("Overview", "विस्तृत परिचय")
+    val historySection = LocalizedText("Complete History & Origin", "संपूर्ण इतिहास और उत्पत्ति")
+    val cultureSection = LocalizedText(
+        "Current Scenario & Cultural Significance",
+        "वर्तमान परिदृश्य और सांस्कृतिक महत्व"
+    )
+    val travelTipsSection = LocalizedText(
+        "Travel Tips & What to See",
+        "यात्रा सुझाव और प्रमुख दर्शनीय बिंदु"
+    )
+    val bestTimeLabel = LocalizedText("Best Time to Visit", "यात्रा का सर्वोत्तम समय")
     val howToReachSection = LocalizedText("How to Reach", "यहाँ कैसे पहुँचें")
     val byTrainLabel = LocalizedText("By Train", "रेल मार्ग")
     val byFlightLabel = LocalizedText("By Flight", "हवाई मार्ग")
@@ -156,6 +158,8 @@ object BilingualUi {
     val navigateShort = LocalizedText("Directions", "रास्ता")
     val viewDetails = LocalizedText("View Details", "विवरण देखें")
     val offlineSavedBadge = LocalizedText("Saved for Offline", "ऑफ़लाइन के लिए सहेजा गया")
+    val photoGalleryLabel = LocalizedText("Photo Gallery", "फ़ोटो गैलरी")
+    val loadingGallery = LocalizedText("Loading verified destination photos...", "स्थान की प्रमाणित तस्वीरें लोड हो रही हैं...")
 
     // Map screen labels
     val mapTitle = LocalizedText("South Asia Explorer Map", "दक्षिण एशिया पर्यटन मानचित्र")
@@ -163,7 +167,6 @@ object BilingualUi {
         "Pinch to zoom · Drag to pan · Tap any pin",
         "ज़ूम करने के लिए पिंच करें · किसी भी पिन पर टैप करें"
     )
-    val youAreHere = LocalizedText("You", "आप")
 
     // Favorites screen labels
     val favoritesTitle = LocalizedText("Offline Favorites", "ऑफ़लाइन पसंदीदा")
@@ -184,7 +187,7 @@ object BilingualUi {
     // Empty search
     val noResultsTitle = LocalizedText("No matching places found", "कोई मिलता-जुलता स्थान नहीं मिला")
     val noResultsMessage = LocalizedText(
-        "Try searching another monument, hill station, or country.",
-        "कृपया किसी अन्य स्मारक, हिल स्टेशन या देश का नाम खोजें।"
+        "Try adjusting your country or category filter, or search another destination.",
+        "कृपया देश या श्रेणी फ़िल्टर बदलें, या किसी अन्य पर्यटन स्थल का नाम खोजें।"
     )
 }

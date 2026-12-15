@@ -56,6 +56,7 @@ fun FavoritesScreen(
     onPlaceClick: (String) -> Unit,
     onToggleFavorite: (String) -> Unit,
     onExploreClick: () -> Unit,
+    onRequestHeroPhoto: (TouristPlace) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val language = uiState.language
@@ -234,6 +235,8 @@ fun FavoritesScreen(
                                     language = language,
                                     isFavorite = true,
                                     distanceKm = uiState.distanceKmFor(place),
+                                    heroPhotoUrl = uiState.placePhotos[place.id]?.firstOrNull()?.url,
+                                    onRequestHeroPhoto = { onRequestHeroPhoto(place) },
                                     onClick = { onPlaceClick(place.id) },
                                     onToggleFavorite = { onToggleFavorite(place.id) },
                                     modifier = Modifier.weight(1f)

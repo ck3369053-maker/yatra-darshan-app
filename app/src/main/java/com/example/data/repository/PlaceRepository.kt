@@ -1,7 +1,13 @@
 package com.example.data.repository
 
-import com.example.data.catalog.IndiaPlacesCatalog
-import com.example.data.catalog.SouthAsiaPlacesCatalog
+import com.example.data.catalog.BhutanPlacesPart1
+import com.example.data.catalog.BhutanPlacesPart2
+import com.example.data.catalog.IndiaPlacesPart1
+import com.example.data.catalog.IndiaPlacesPart2
+import com.example.data.catalog.NepalPlacesPart1
+import com.example.data.catalog.NepalPlacesPart2
+import com.example.data.catalog.SriLankaPlacesPart1
+import com.example.data.catalog.SriLankaPlacesPart2
 import com.example.data.local.FavoriteDao
 import com.example.data.local.FavoritePlaceEntity
 import com.example.data.model.TouristPlace
@@ -11,7 +17,14 @@ import kotlinx.coroutines.flow.map
 class PlaceRepository(private val favoriteDao: FavoriteDao) {
 
     val allPlaces: List<TouristPlace> =
-        IndiaPlacesCatalog.places + SouthAsiaPlacesCatalog.places
+        IndiaPlacesPart1.places +
+            IndiaPlacesPart2.places +
+            NepalPlacesPart1.places +
+            NepalPlacesPart2.places +
+            BhutanPlacesPart1.places +
+            BhutanPlacesPart2.places +
+            SriLankaPlacesPart1.places +
+            SriLankaPlacesPart2.places
 
     val favoritePlaceIds: Flow<Set<String>> = favoriteDao
         .observeFavorites()

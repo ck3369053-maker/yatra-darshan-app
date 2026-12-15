@@ -80,6 +80,7 @@ fun HomeScreen(
     onRefreshLocation: () -> Unit,
     onPlaceClick: (String) -> Unit,
     onToggleFavorite: (String) -> Unit,
+    onRequestHeroPhoto: (TouristPlace) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val language = uiState.language
@@ -491,6 +492,8 @@ fun HomeScreen(
                                 language = language,
                                 isFavorite = uiState.favoriteIds.contains(place.id),
                                 distanceKm = uiState.distanceKmFor(place),
+                                heroPhotoUrl = uiState.placePhotos[place.id]?.firstOrNull()?.url,
+                                onRequestHeroPhoto = { onRequestHeroPhoto(place) },
                                 onClick = { onPlaceClick(place.id) },
                                 onToggleFavorite = { onToggleFavorite(place.id) },
                                 modifier = Modifier.weight(1f)

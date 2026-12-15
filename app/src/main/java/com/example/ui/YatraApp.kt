@@ -221,7 +221,8 @@ fun YatraDarshanApp(
                                     onPlaceClick = { placeId ->
                                         navController.navigate(YatraRoutes.detail(placeId))
                                     },
-                                    onToggleFavorite = viewModel::toggleFavorite
+                                    onToggleFavorite = viewModel::toggleFavorite,
+                                    onRequestHeroPhoto = viewModel::ensureHeroPhotoLoaded
                                 )
                             }
 
@@ -235,7 +236,8 @@ fun YatraDarshanApp(
                                     onOpenPlaceDetail = { placeId ->
                                         navController.navigate(YatraRoutes.detail(placeId))
                                     },
-                                    onRequestLocation = requestLocation
+                                    onRequestLocation = requestLocation,
+                                    onRequestHeroPhoto = viewModel::ensureHeroPhotoLoaded
                                 )
                             }
 
@@ -249,7 +251,8 @@ fun YatraDarshanApp(
                                     onToggleFavorite = viewModel::toggleFavorite,
                                     onExploreClick = {
                                         navigateToTab(navController, YatraRoutes.HOME)
-                                    }
+                                    },
+                                    onRequestHeroPhoto = viewModel::ensureHeroPhotoLoaded
                                 )
                             }
 
@@ -266,6 +269,9 @@ fun YatraDarshanApp(
                                         isFavorite = uiState.favoriteIds.contains(place.id),
                                         distanceKm = uiState.distanceKmFor(place),
                                         hasLocationPermission = uiState.hasLocationPermission,
+                                        photos = uiState.placePhotos[place.id].orEmpty(),
+                                        isLoadingGallery = uiState.loadingGalleryPlaceIds.contains(place.id),
+                                        onRequestFullGallery = { viewModel.ensureFullGalleryLoaded(place) },
                                         onBack = { navController.popBackStack() },
                                         onToggleLanguage = viewModel::toggleLanguage,
                                         onToggleFavorite = { viewModel.toggleFavorite(place.id) },

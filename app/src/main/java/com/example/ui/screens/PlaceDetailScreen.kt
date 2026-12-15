@@ -3,6 +3,7 @@ package com.example.ui.screens
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,6 +20,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
@@ -28,22 +31,24 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.AutoStories
-import androidx.compose.material.icons.rounded.ConfirmationNumber
 import androidx.compose.material.icons.rounded.Directions
 import androidx.compose.material.icons.rounded.DirectionsBus
 import androidx.compose.material.icons.rounded.Flight
 import androidx.compose.material.icons.rounded.HistoryEdu
+import androidx.compose.material.icons.rounded.Lightbulb
 import androidx.compose.material.icons.rounded.LocationOn
 import androidx.compose.material.icons.rounded.MyLocation
 import androidx.compose.material.icons.rounded.NearMe
 import androidx.compose.material.icons.rounded.OfflinePin
+import androidx.compose.material.icons.rounded.PhotoLibrary
 import androidx.compose.material.icons.rounded.Place
-import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.Train
 import androidx.compose.material.icons.rounded.WbSunny
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -53,6 +58,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -63,10 +70,12 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.model.AppLanguage
 import com.example.data.model.BilingualUi
+import com.example.data.model.ResolvedPhoto
 import com.example.data.model.TouristPlace
 import com.example.ui.components.BookmarkHeartButton
 import com.example.ui.components.LanguageTogglePill
@@ -75,6 +84,7 @@ import com.example.ui.components.categoryIcon
 import com.example.ui.theme.LocalYatraColors
 import com.example.ui.theme.categoryColor
 import com.example.util.LocationHelper
+import kotlinx.coroutines.launch
 
 @Composable
 fun PlaceDetailScreen(
@@ -83,6 +93,9 @@ fun PlaceDetailScreen(
     isFavorite: Boolean,
     distanceKm: Int?,
     hasLocationPermission: Boolean,
+    photos: List<ResolvedPhoto>,
+    isLoadingGallery: Boolean,
+    onRequestFullGallery: () -> Unit,
     onBack: () -> Unit,
     onToggleLanguage: () -> Unit,
     onToggleFavorite: () -> Unit,
@@ -91,8 +104,15 @@ fun PlaceDetailScreen(
 ) {
     val context = LocalContext.current
     val yatraColors = LocalYatraColors.current
-    val pagerState = rememberPagerState(pageCount = { place.gallery.size.coerceAtLeast(1) })
+    val scope = rememberCoroutineScope()
     val scrollState = rememberScrollState()
+
+    LaunchedEffect(place.id) {
+        onRequestFullGallery()
+    }
+
+    val pageCount = photos.size.coerceAtLeast(1)
+    val pagerState = rememberPagerState(pageCount = { pageCount })
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -149,22 +169,24 @@ fun PlaceDetailScreen(
                 .verticalScroll(scrollState)
                 .padding(bottom = innerPadding.calculateBottomPadding() + 20.dp)
         ) {
-            // 1. Full-Bleed Swipeable Photo Gallery
+            // 1. Full-Bleed Swipeable Photo Gallery (5–10 verified destination images)
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(330.dp)
+                    .height(340.dp)
             ) {
                 HorizontalPager(
                     state = pagerState,
-                    modifier = Modifier.fillMaxSize()
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .testTag("detail_photo_pager")
                 ) { page ->
-                    val galleryItem = place.gallery[page]
+                    val resolved = photos.getOrNull(page)
                     Box(modifier = Modifier.fillMaxSize()) {
                         PlacePhotoImage(
-                            remoteUrl = galleryItem.remoteUrl,
-                            fallbackDrawable = galleryItem.fallbackDrawable,
-                            contentDescription = galleryItem.caption.get(language),
+                            photoUrl = resolved?.url,
+                            category = place.category,
+                            contentDescription = resolved?.caption ?: place.name.get(language),
                             modifier = Modifier.fillMaxSize()
                         )
                         Box(
@@ -175,18 +197,41 @@ fun PlaceDetailScreen(
                                         0.0f to Color.Black.copy(alpha = 0.48f),
                                         0.38f to Color.Transparent,
                                         0.72f to Color.Black.copy(alpha = 0.25f),
-                                        1.0f to Color.Black.copy(alpha = 0.78f)
+                                        1.0f to Color.Black.copy(alpha = 0.80f)
                                     )
                                 )
                         )
-                        Text(
-                            text = galleryItem.caption.get(language),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = Color.White.copy(alpha = 0.92f),
-                            modifier = Modifier
-                                .align(Alignment.BottomStart)
-                                .padding(start = 20.dp, end = 90.dp, bottom = 26.dp)
-                        )
+                        if (resolved != null) {
+                            Text(
+                                text = resolved.caption,
+                                style = MaterialTheme.typography.labelMedium,
+                                color = Color.White.copy(alpha = 0.92f),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier
+                                    .align(Alignment.BottomStart)
+                                    .padding(start = 20.dp, end = 96.dp, bottom = 22.dp)
+                            )
+                        } else if (isLoadingGallery) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier
+                                    .align(Alignment.BottomStart)
+                                    .padding(start = 20.dp, end = 20.dp, bottom = 22.dp)
+                            ) {
+                                CircularProgressIndicator(
+                                    color = Color.White,
+                                    strokeWidth = 2.dp,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Spacer(Modifier.width(8.dp))
+                                Text(
+                                    text = BilingualUi.loadingGallery.get(language),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = Color.White.copy(alpha = 0.90f)
+                                )
+                            }
+                        }
                     }
                 }
 
@@ -235,32 +280,102 @@ fun PlaceDetailScreen(
                     }
                 }
 
-                // Pager Dot Indicators
-                if (place.gallery.size > 1) {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        verticalAlignment = Alignment.CenterVertically,
+                // Photo Counter Pill (e.g., "1 / 8")
+                if (photos.isNotEmpty()) {
+                    Surface(
+                        shape = RoundedCornerShape(50),
+                        color = Color.Black.copy(alpha = 0.60f),
                         modifier = Modifier
                             .align(Alignment.BottomEnd)
-                            .padding(end = 20.dp, bottom = 28.dp)
+                            .padding(end = 16.dp, bottom = 18.dp)
                     ) {
-                        repeat(place.gallery.size) { index ->
-                            val selected = pagerState.currentPage == index
-                            Box(
-                                modifier = Modifier
-                                    .height(7.dp)
-                                    .width(if (selected) 20.dp else 7.dp)
-                                    .clip(RoundedCornerShape(50))
-                                    .background(
-                                        if (selected) Color.White else Color.White.copy(alpha = 0.45f)
-                                    )
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.PhotoLibrary,
+                                contentDescription = null,
+                                tint = Color.White,
+                                modifier = Modifier.size(14.dp)
+                            )
+                            Spacer(Modifier.width(5.dp))
+                            Text(
+                                text = "${pagerState.currentPage + 1} / ${photos.size}",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = Color.White,
+                                fontWeight = FontWeight.Bold
                             )
                         }
                     }
                 }
             }
 
-            // 2. Editorial Content Container (Constrained nicely on tablets)
+            // Interactive Horizontal Thumbnail Strip for All Gallery Images
+            if (photos.size > 1 || isLoadingGallery) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 12.dp)
+                ) {
+                    LazyRow(
+                        contentPadding = PaddingValues(horizontal = 20.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        itemsIndexed(
+                            items = photos,
+                            key = { idx, item -> "${idx}_${item.url}" }
+                        ) { index, item ->
+                            val selected = pagerState.currentPage == index
+                            Box(
+                                modifier = Modifier
+                                    .size(width = 74.dp, height = 54.dp)
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .border(
+                                        width = if (selected) 2.5.dp else 1.dp,
+                                        color = if (selected) {
+                                            MaterialTheme.colorScheme.primary
+                                        } else {
+                                            MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)
+                                        },
+                                        shape = RoundedCornerShape(10.dp)
+                                    )
+                                    .clickable {
+                                        scope.launch { pagerState.animateScrollToPage(index) }
+                                    }
+                                    .testTag("gallery_thumb_$index")
+                            ) {
+                                PlacePhotoImage(
+                                    photoUrl = item.url,
+                                    category = place.category,
+                                    contentDescription = item.caption,
+                                    modifier = Modifier.fillMaxSize()
+                                )
+                            }
+                        }
+
+                        if (isLoadingGallery && photos.size < 6) {
+                            item(key = "gallery_loading_chip") {
+                                Box(
+                                    contentAlignment = Alignment.Center,
+                                    modifier = Modifier
+                                        .size(width = 54.dp, height = 54.dp)
+                                        .clip(RoundedCornerShape(10.dp))
+                                        .background(MaterialTheme.colorScheme.surfaceVariant)
+                                ) {
+                                    CircularProgressIndicator(
+                                        strokeWidth = 2.dp,
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // 2. Editorial Long-Form Travel Guide Container (Constrained nicely on tablets)
             Column(
                 verticalArrangement = Arrangement.spacedBy(16.dp),
                 modifier = Modifier
@@ -433,38 +548,42 @@ fun PlaceDetailScreen(
                             }
                         }
 
-                        // Essential Info Cards: Best Time, Timings, Entry Fee
+                        // Best Time to Visit (Timings & Entry Fee intentionally removed)
                         DetailMetaInfoCard(
                             icon = Icons.Rounded.WbSunny,
                             label = BilingualUi.bestTimeLabel.get(lang),
                             value = place.bestTimeToVisit.get(lang)
                         )
-                        DetailMetaInfoCard(
-                            icon = Icons.Rounded.Schedule,
-                            label = BilingualUi.timingsLabel.get(lang),
-                            value = place.timings.get(lang)
-                        )
-                        DetailMetaInfoCard(
-                            icon = Icons.Rounded.ConfirmationNumber,
-                            label = BilingualUi.entryFeeLabel.get(lang),
-                            value = place.entryFee.get(lang)
-                        )
 
-                        // About Section
+                        // 1. Overview (2–3 Detailed Paragraphs)
                         DetailEditorialCard(
                             icon = Icons.Rounded.AutoStories,
-                            title = BilingualUi.aboutSection.get(lang),
-                            body = place.description.get(lang)
+                            title = BilingualUi.overviewSection.get(lang),
+                            body = place.overview.get(lang)
                         )
 
-                        // History Section
+                        // 2. Complete History & Origin
                         DetailEditorialCard(
                             icon = Icons.Rounded.HistoryEdu,
                             title = BilingualUi.historySection.get(lang),
-                            body = place.history.get(lang)
+                            body = place.historyAndOrigin.get(lang)
                         )
 
-                        // How to Reach Section (Train / Flight / Bus)
+                        // 3. Current Scenario & Cultural Significance
+                        DetailEditorialCard(
+                            icon = Icons.Rounded.Public,
+                            title = BilingualUi.cultureSection.get(lang),
+                            body = place.currentScenarioAndCulture.get(lang)
+                        )
+
+                        // 4. Travel Tips & What to See
+                        DetailEditorialCard(
+                            icon = Icons.Rounded.Lightbulb,
+                            title = BilingualUi.travelTipsSection.get(lang),
+                            body = place.travelTipsAndHighlights.get(lang)
+                        )
+
+                        // 5. How to Reach Section (Train / Flight / Bus)
                         Surface(
                             shape = MaterialTheme.shapes.large,
                             color = MaterialTheme.colorScheme.surface,
@@ -508,7 +627,7 @@ fun PlaceDetailScreen(
                             }
                         }
 
-                        // Nearby Attractions Section
+                        // 6. Nearby Attractions Section
                         Surface(
                             shape = MaterialTheme.shapes.large,
                             color = MaterialTheme.colorScheme.surface,
@@ -635,7 +754,7 @@ private fun DetailEditorialCard(
                     imageVector = icon,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(21.dp)
+                    modifier = Modifier.size(22.dp)
                 )
                 Spacer(Modifier.width(8.dp))
                 Text(
@@ -644,7 +763,7 @@ private fun DetailEditorialCard(
                     color = MaterialTheme.colorScheme.onSurface
                 )
             }
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(12.dp))
             Text(
                 text = body,
                 style = MaterialTheme.typography.bodyLarge,
