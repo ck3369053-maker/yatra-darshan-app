@@ -43,7 +43,9 @@ data class YatraUiState(
     val mapCountryFilter: Country? = null,
     val mapCategoryFilter: PlaceCategory? = null,
     val placePhotos: Map<String, List<ResolvedPhoto>> = emptyMap(),
-    val loadingGalleryPlaceIds: Set<String> = emptySet()
+    val loadingGalleryPlaceIds: Set<String> = emptySet(),
+    val statePlaceCounts: Map<String, Int> = emptyMap(),
+    val countryPlaceCounts: Map<Country, Int> = emptyMap()
 ) {
     fun distanceKmFor(place: TouristPlace): Int? {
         val loc = userLocation ?: return null
@@ -140,7 +142,9 @@ class YatraViewModel(application: Application) : AndroidViewModel(application) {
             isLocating = location.isLocating,
             selectedMapPlaceId = filters.selectedMapPlaceId,
             mapCountryFilter = filters.mapCountryFilter,
-            mapCategoryFilter = filters.mapCategoryFilter
+            mapCategoryFilter = filters.mapCategoryFilter,
+            statePlaceCounts = placeRepository.statePlaceCounts,
+            countryPlaceCounts = placeRepository.countryPlaceCounts
         )
     }
 
@@ -158,7 +162,9 @@ class YatraViewModel(application: Application) : AndroidViewModel(application) {
         initialValue = YatraUiState(
             allPlaces = placeRepository.allPlaces,
             filteredPlaces = placeRepository.allPlaces,
-            hasLocationPermission = LocationHelper.hasLocationPermission(application)
+            hasLocationPermission = LocationHelper.hasLocationPermission(application),
+            statePlaceCounts = placeRepository.statePlaceCounts,
+            countryPlaceCounts = placeRepository.countryPlaceCounts
         )
     )
 
@@ -181,6 +187,10 @@ class YatraViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun getPlaceById(placeId: String): TouristPlace? = placeRepository.getPlaceById(placeId)
+
+    fun getPlacesForState(stateId: String): List<TouristPlace> = placeRepository.getPlacesForState(stateId)
+
+    fun getStateById(stateId: String) = placeRepository.getStateById(stateId)
 
     fun ensureHeroPhotoLoaded(place: TouristPlace) {
         val existing = photoState.value.photosByPlaceId[place.id]

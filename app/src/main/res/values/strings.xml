@@ -9,4 +9,6 @@
     <string name="cd_location_refresh">Refresh current GPS location</string>
     <string name="cd_map_reset">Reset map zoom and position</string>
     <string name="cd_open_maps">Open Google Maps for turn-by-turn directions</string>
+    <string name="cd_open_menu">Open countries and states navigation menu</string>
+    <string name="cd_close_menu">Close navigation menu</string>
 </resources>

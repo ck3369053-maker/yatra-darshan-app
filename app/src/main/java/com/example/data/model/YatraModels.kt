@@ -64,6 +64,20 @@ data class ResolvedPhoto(
     val caption: String
 )
 
+enum class RegionType {
+    STATE,
+    UNION_TERRITORY,
+    PROVINCE,
+    REGION
+}
+
+data class StateRegion(
+    val id: String,
+    val country: Country,
+    val type: RegionType,
+    val name: LocalizedText
+)
+
 data class TouristPlace(
     val id: String,
     val country: Country,
@@ -82,7 +96,8 @@ data class TouristPlace(
     val longitude: Double,
     val rating: Double,
     val wikiTitle: String,
-    val commonsQuery: String
+    val commonsQuery: String,
+    val stateId: String = ""
 )
 
 data class UserCoordinates(
@@ -189,5 +204,60 @@ object BilingualUi {
     val noResultsMessage = LocalizedText(
         "Try adjusting your country or category filter, or search another destination.",
         "कृपया देश या श्रेणी फ़िल्टर बदलें, या किसी अन्य पर्यटन स्थल का नाम खोजें।"
+    )
+
+    // Hamburger Menu & Location Hierarchy
+    val drawerCountriesTitle = LocalizedText("Countries", "देश")
+    val drawerStatesTitle = LocalizedText(
+        "States & Union Territories",
+        "राज्य और केंद्र शासित प्रदेश"
+    )
+    val drawerSelectCountryHint = LocalizedText(
+        "Tap a country above to explore all its states & territories",
+        "सभी राज्य और क्षेत्र देखने के लिए ऊपर किसी देश पर टैप करें"
+    )
+    val stateBadge = LocalizedText("State", "राज्य")
+    val unionTerritoryBadge = LocalizedText("Union Territory", "केंद्र शासित प्रदेश")
+    val provinceBadge = LocalizedText("Province", "प्रांत")
+    val regionBadge = LocalizedText("Region", "क्षेत्र")
+    val allCategoriesLabel = LocalizedText("All Categories", "सभी श्रेणियाँ")
+    val statePlacesSubtitle = LocalizedText(
+        "All famous & hidden tourist places",
+        "सभी प्रसिद्ध और दर्शनीय पर्यटन स्थल"
+    )
+
+    // Rate Us & Exit Rating Dialogs
+    val drawerRateUs = LocalizedText("Rate Us", "हमें रेटिंग दें")
+    val drawerRateUsSubtitle = LocalizedText(
+        "Share your stars & feedback on Play Store",
+        "Play Store पर अपनी 5-स्टार रेटिंग व सुझाव साझा करें"
+    )
+    val rateDialogTitle = LocalizedText("Rate YatraDarshan", "YatraDarshan को रेट करें")
+    val rateDialogSubtitle = LocalizedText(
+        "Enjoying discovering heritage, nature & spiritual wonders across South Asia?",
+        "क्या आपको भारत और दक्षिण एशिया के पर्यटन स्थलों की जानकारी पसंद आ रही है?"
+    )
+    val rateTapStars = LocalizedText("Tap stars to rate", "रेटिंग देने के लिए सितारे चुनें")
+    val rateFeedbackHint = LocalizedText(
+        "Optional feedback or destination suggestion...",
+        "अपना सुझाव या पसंदीदा स्थान लिखें (वैकल्पिक)..."
+    )
+    val rateSubmitAndStore = LocalizedText("Rate on Play Store", "Play Store पर रेट करें")
+    val rateSubmitLocal = LocalizedText("Submit Rating", "रेटिंग सबमिट करें")
+    val rateThankYou = LocalizedText(
+        "Thank you for rating YatraDarshan!",
+        "YatraDarshan को रेटिंग देने के लिए धन्यवाद!"
+    )
+
+    val exitRateTitle = LocalizedText("Rate YatraDarshan", "YatraDarshan को रेट करें")
+    val exitRateSubtitle = LocalizedText(
+        "Before you go, would you like to rate your travel discovery experience? Your 5-star support helps us grow!",
+        "जाने से पहले, क्या आप यात्रादर्शन ऐप को रेटिंग देना चाहेंगे? आपकी रेटिंग हमें और बेहतर बनने में मदद करती है!"
+    )
+    val exitRateNow = LocalizedText("Rate Now", "अभी रेट करें")
+    val exitLater = LocalizedText("Later", "बाद में")
+    val pressBackAgainToExit = LocalizedText(
+        "Press back again to exit YatraDarshan",
+        "ऐप से बाहर निकलने के लिए फिर से बैक दबाएँ"
     )
 }
