@@ -57,6 +57,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.example.ads.AdMobManager
 import com.example.data.model.BilingualUi
 import com.example.data.model.Country
 import com.example.data.model.LocalizedText
@@ -132,6 +133,12 @@ fun YatraDarshanApp(
     var showRateUsDialog by remember { mutableStateOf(false) }
     var showExitRateDialog by remember { mutableStateOf(false) }
     var lastBackPressTimeMs by remember { mutableLongStateOf(0L) }
+
+    val openPlaceDetail: (String) -> Unit = { placeId ->
+        AdMobManager.onPlaceClicked(activity) {
+            navController.navigate(YatraRoutes.detail(placeId))
+        }
+    }
 
     val locationPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestMultiplePermissions()
@@ -303,9 +310,7 @@ fun YatraDarshanApp(
                                         onToggleTheme = viewModel::cycleThemeMode,
                                         onRequestLocationPermission = requestLocation,
                                         onRefreshLocation = viewModel::refreshLocation,
-                                        onPlaceClick = { placeId ->
-                                            navController.navigate(YatraRoutes.detail(placeId))
-                                        },
+                                        onPlaceClick = openPlaceDetail,
                                         onToggleFavorite = viewModel::toggleFavorite,
                                         onRequestHeroPhoto = viewModel::ensureHeroPhotoLoaded
                                     )
@@ -318,9 +323,7 @@ fun YatraDarshanApp(
                                         onSelectCountry = viewModel::selectMapCountry,
                                         onToggleLanguage = viewModel::toggleLanguage,
                                         onToggleFavorite = viewModel::toggleFavorite,
-                                        onOpenPlaceDetail = { placeId ->
-                                            navController.navigate(YatraRoutes.detail(placeId))
-                                        },
+                                        onOpenPlaceDetail = openPlaceDetail,
                                         onRequestLocation = requestLocation,
                                         onRequestHeroPhoto = viewModel::ensureHeroPhotoLoaded
                                     )
@@ -330,9 +333,7 @@ fun YatraDarshanApp(
                                     FavoritesScreen(
                                         uiState = uiState,
                                         onToggleLanguage = viewModel::toggleLanguage,
-                                        onPlaceClick = { placeId ->
-                                            navController.navigate(YatraRoutes.detail(placeId))
-                                        },
+                                        onPlaceClick = openPlaceDetail,
                                         onToggleFavorite = viewModel::toggleFavorite,
                                         onExploreClick = {
                                             navigateToTab(navController, YatraRoutes.HOME)
@@ -355,9 +356,7 @@ fun YatraDarshanApp(
                                             uiState = uiState,
                                             onBack = { navController.popBackStack() },
                                             onToggleLanguage = viewModel::toggleLanguage,
-                                            onPlaceClick = { placeId ->
-                                                navController.navigate(YatraRoutes.detail(placeId))
-                                            },
+                                            onPlaceClick = openPlaceDetail,
                                             onToggleFavorite = viewModel::toggleFavorite,
                                             onRequestHeroPhoto = viewModel::ensureHeroPhotoLoaded
                                         )

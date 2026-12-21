@@ -260,4 +260,26 @@ object BilingualUi {
         "Press back again to exit YatraDarshan",
         "ऐप से बाहर निकलने के लिए फिर से बैक दबाएँ"
     )
+
+    // Audio Guide (Text-to-Speech)
+    val audioGuideTitle = LocalizedText("Audio Guide", "ऑडियो गाइड")
+    val audioListen = LocalizedText("Listen", "सुनें")
+    val audioStop = LocalizedText("Stop", "रोकें")
+    val audioPreparing = LocalizedText("Preparing...", "तैयार हो रहा है...")
+    val audioReadingHint = LocalizedText(
+        "Tap to hear overview & history",
+        "परिचय और इतिहास सुनने के लिए टैप करें"
+    )
+    val audioPlayingHint = LocalizedText(
+        "Speaking aloud · Tap to stop",
+        "ऑडियो चल रहा है · रोकने के लिए टैप करें"
+    )
+    val audioUnavailable = LocalizedText(
+        "Text-to-Speech audio guide is not available on this device.",
+        "इस डिवाइस पर टेक्स्ट-टू-स्पीच ऑडियो गाइड उपलब्ध नहीं है।"
+    )
+    val audioHindiFallback = LocalizedText(
+        "Hindi voice data not found; using device default voice.",
+        "हिंदी आवाज़ डेटा उपलब्ध नहीं है; डिवाइस की डिफ़ॉल्ट आवाज़ उपयोग की जा रही है।"
+    )
 }

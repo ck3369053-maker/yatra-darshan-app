@@ -1,8 +1,115 @@
 <?xml version="1.0" encoding="utf-8"?>
-<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item
-        android:width="66dp"
-        android:height="66dp"
-        android:drawable="@drawable/yatra_app_icon_1797300950524"
-        android:gravity="center" />
-</layer-list>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Inner circular emblem clipped strictly inside the compass ring (radius 24.2) -->
+    <group>
+        <clip-path android:pathData="M54,29.8 A24.2,24.2 0 1,1 54,78.2 A24.2,24.2 0 1,1 54,29.8 Z" />
+
+        <!-- Subtle deep teal disc backdrop -->
+        <path
+            android:fillColor="#47064E63"
+            android:pathData="M54,29.8 A24.2,24.2 0 1,1 54,78.2 A24.2,24.2 0 1,1 54,29.8 Z" />
+
+        <!-- Heritage Temple Kalasha Finial & Spire -->
+        <path
+            android:fillColor="#FDE68A"
+            android:pathData="M54,29.8 L55.6,34.4 L52.4,34.4 Z" />
+        <path
+            android:fillColor="#FBBF24"
+            android:pathData="M54,33.7 A1.5,1.5 0 1,1 54,36.7 A1.5,1.5 0 1,1 54,33.7 Z" />
+        <path
+            android:fillColor="#FBBF24"
+            android:pathData="M50.2,36.2 L57.8,36.2 A0.7,0.7 0 0,1 58.5,36.9 L58.5,37.1 A0.7,0.7 0 0,1 57.8,37.8 L50.2,37.8 A0.7,0.7 0 0,1 49.5,37.1 L49.5,36.9 A0.7,0.7 0 0,1 50.2,36.2 Z" />
+
+        <!-- Main Stepped Heritage Temple Dome (Shikhara / Stupa) -->
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M44.2,52.0 L44.2,47.0 C44.2,41.6 48.2,37.8 54.0,37.8 C59.8,37.8 63.8,41.6 63.8,47.0 L63.8,52.0 Z" />
+        <path
+            android:fillColor="#E0F2FE"
+            android:pathData="M43.2,50.5 L64.8,50.5 A0.6,0.6 0 0,1 65.4,51.1 L65.4,52.0 A0.6,0.6 0 0,1 64.8,52.6 L43.2,52.6 A0.6,0.6 0 0,1 42.6,52.0 L42.6,51.1 A0.6,0.6 0 0,1 43.2,50.5 Z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M44.8,52.6 L63.2,52.6 L63.2,62.0 L44.8,62.0 Z" />
+
+        <!-- Temple Sanctum Pointed Archway Cutout -->
+        <path
+            android:fillColor="#0B7A85"
+            android:pathData="M50.6,62.0 L50.6,55.8 C50.6,53.6 52.2,52.0 54.0,51.6 C55.8,52.0 57.4,53.6 57.4,55.8 L57.4,62.0 Z" />
+
+        <!-- Left Himalayan Snow Peak -->
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M26.0,68.0 L39.2,46.0 L50.5,63.0 Z" />
+        <path
+            android:fillColor="#BAE6FD"
+            android:pathData="M39.2,46.0 L50.5,63.0 L42.2,66.0 L39.2,53.5 Z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M39.2,46.0 L34.4,54.0 L37.8,52.8 L39.2,54.6 L41.0,52.4 L43.2,53.0 Z" />
+
+        <!-- Right Himalayan Snow Peak -->
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M57.5,63.0 L68.8,47.5 L82.0,68.0 Z" />
+        <path
+            android:fillColor="#99F6E4"
+            android:pathData="M68.8,47.5 L82.0,68.0 L70.5,66.0 L68.8,54.5 Z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M68.8,47.5 L64.2,54.2 L67.2,53.2 L68.8,54.8 L70.4,53.0 L72.6,53.8 Z" />
+
+        <!-- Foreground Emerald Mountain Silhouette -->
+        <path
+            android:fillColor="#0F766E"
+            android:pathData="M26.0,82.0 L26.0,66.5 L38.0,58.5 L48.0,64.8 L54.0,60.2 L60.5,64.8 L70.0,59.0 L82.0,66.5 L82.0,82.0 Z" />
+        <path
+            android:fillColor="#34D399"
+            android:pathData="M26.0,66.5 L38.0,58.5 L44.5,62.6 L35.0,69.0 L26.0,70.5 Z" />
+        <path
+            android:fillColor="#6EE7B7"
+            android:pathData="M54.0,60.2 L48.0,64.8 L54.0,73.5 L60.5,64.8 Z" />
+        <path
+            android:fillColor="#10B981"
+            android:pathData="M54.0,60.2 L60.5,64.8 L70.0,59.0 L82.0,66.5 L82.0,82.0 L54.0,82.0 Z" />
+    </group>
+
+    <!-- Stylized Crisp White Compass Ring -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M54,26.8 A27.2,27.2 0 1,1 54,81.2 A27.2,27.2 0 1,1 54,26.8 Z"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="2.7" />
+
+    <!-- Diagonal Compass Ticks (NE, NW, SE, SW) -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M32.8,32.8 L34.7,34.7 M75.2,32.8 L73.3,34.7 M32.8,75.2 L34.7,73.3 M75.2,75.2 L73.3,73.3"
+        android:strokeColor="#CCFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeWidth="1.6" />
+
+    <!-- East, West, South Cardinal Compass Pointers -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M21.8,54.0 L26.8,51.6 L26.8,56.4 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M86.2,54.0 L81.2,51.6 L81.2,56.4 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54.0,86.2 L51.6,81.2 L56.4,81.2 Z" />
+
+    <!-- Bold Two-Tone Gold North Compass Needle -->
+    <path
+        android:fillColor="#FDE68A"
+        android:pathData="M54.0,17.8 L54.0,26.8 L49.4,26.8 Z" />
+    <path
+        android:fillColor="#F59E0B"
+        android:pathData="M54.0,17.8 L58.6,26.8 L54.0,26.8 Z" />
+
+</vector>

@@ -11,4 +11,6 @@
     <string name="cd_open_maps">Open Google Maps for turn-by-turn directions</string>
     <string name="cd_open_menu">Open countries and states navigation menu</string>
     <string name="cd_close_menu">Close navigation menu</string>
+    <string name="cd_audio_listen">Listen to place audio guide</string>
+    <string name="cd_audio_stop">Stop audio guide playback</string>
 </resources>

@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import android.widget.Toast
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -58,7 +59,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -72,14 +76,21 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
+import com.example.audio.PlaceAudioGuideController
 import com.example.data.model.AppLanguage
 import com.example.data.model.BilingualUi
 import com.example.data.model.ResolvedPhoto
 import com.example.data.model.TouristPlace
+import com.example.ui.components.AudioGuideButton
 import com.example.ui.components.BookmarkHeartButton
 import com.example.ui.components.LanguageTogglePill
 import com.example.ui.components.PlacePhotoImage
+import com.example.ui.components.YatraBannerAd
 import com.example.ui.components.categoryIcon
 import com.example.ui.theme.LocalYatraColors
 import com.example.ui.theme.categoryColor
@@ -103,12 +114,38 @@ fun PlaceDetailScreen(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
     val yatraColors = LocalYatraColors.current
     val scope = rememberCoroutineScope()
     val scrollState = rememberScrollState()
 
+    val audioGuideController = remember(context) {
+        PlaceAudioGuideController(context) { message ->
+            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+        }
+    }
+    val audioState by audioGuideController.state.collectAsStateWithLifecycle()
+
     LaunchedEffect(place.id) {
+        audioGuideController.stop()
         onRequestFullGallery()
+    }
+
+    LaunchedEffect(language) {
+        audioGuideController.onLanguageChanged(language)
+    }
+
+    DisposableEffect(lifecycleOwner, audioGuideController) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_STOP || event == Lifecycle.Event.ON_DESTROY) {
+                audioGuideController.stop()
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+            audioGuideController.shutdown()
+        }
     }
 
     val pageCount = photos.size.coerceAtLeast(1)
@@ -125,39 +162,46 @@ fun PlaceDetailScreen(
                     color = MaterialTheme.colorScheme.outline.copy(alpha = 0.25f)
                 )
             ) {
-                Box(
-                    contentAlignment = Alignment.Center,
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
                     modifier = Modifier
                         .fillMaxWidth()
                         .navigationBarsPadding()
-                        .padding(horizontal = 20.dp, vertical = 12.dp)
                 ) {
-                    Button(
-                        onClick = {
-                            LocationHelper.openGoogleMapsDirections(context, place, language)
-                        },
-                        shape = RoundedCornerShape(16.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.primary
-                        ),
-                        contentPadding = PaddingValues(vertical = 15.dp, horizontal = 20.dp),
+                    Box(
+                        contentAlignment = Alignment.Center,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .widthIn(max = 600.dp)
-                            .testTag("detail_directions_button")
+                            .padding(horizontal = 20.dp, vertical = 12.dp)
                     ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Directions,
-                            contentDescription = stringResource(R.string.cd_open_maps),
-                            modifier = Modifier.size(22.dp)
-                        )
-                        Spacer(Modifier.width(10.dp))
-                        Text(
-                            text = BilingualUi.getDirections.get(language),
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Bold
-                        )
+                        Button(
+                            onClick = {
+                                LocationHelper.openGoogleMapsDirections(context, place, language)
+                            },
+                            shape = RoundedCornerShape(16.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.primary
+                            ),
+                            contentPadding = PaddingValues(vertical = 15.dp, horizontal = 20.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .widthIn(max = 600.dp)
+                                .testTag("detail_directions_button")
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Directions,
+                                contentDescription = stringResource(R.string.cd_open_maps),
+                                modifier = Modifier.size(22.dp)
+                            )
+                            Spacer(Modifier.width(10.dp))
+                            Text(
+                                text = BilingualUi.getDirections.get(language),
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
                     }
+                    YatraBannerAd()
                 }
             }
         },
@@ -490,6 +534,13 @@ fun PlaceDetailScreen(
                                 )
                             }
                         }
+
+                        // Text-to-Speech Audio Guide Toggle (Listen / Stop)
+                        AudioGuideButton(
+                            status = audioState.status,
+                            language = lang,
+                            onClick = { audioGuideController.togglePlayback(place, lang) }
+                        )
 
                         // Distance Banner ("You are X km away")
                         Surface(

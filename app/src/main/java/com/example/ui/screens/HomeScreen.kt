@@ -64,6 +64,7 @@ import com.example.data.model.TouristPlace
 import com.example.ui.components.DestinationCard
 import com.example.ui.components.LanguageTogglePill
 import com.example.ui.components.ThemeToggleButton
+import com.example.ui.components.YatraBannerAd
 import com.example.ui.components.categoryIcon
 import com.example.ui.theme.LocalYatraColors
 import com.example.ui.theme.categoryColor
@@ -97,7 +98,12 @@ fun HomeScreen(
             uiState.filteredPlaces.map { listOf(it) }
         }
 
-        Box(modifier = Modifier.fillMaxSize()) {
+        Column(modifier = Modifier.fillMaxSize()) {
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+            ) {
             LazyColumn(
                 contentPadding = PaddingValues(bottom = 28.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -313,7 +319,7 @@ fun HomeScreen(
 
             // 3. GPS Distance Status / Permission Banner
             item(key = "gps_banner") {
-                AnimatedVisibility(
+                androidx.compose.animation.AnimatedVisibility(
                     visible = !uiState.hasLocationPermission || uiState.userLocation == null,
                     enter = fadeIn() + expandVertically(),
                     exit = fadeOut() + shrinkVertically()
@@ -542,6 +548,8 @@ fun HomeScreen(
                     .background(Color.Black.copy(alpha = 0.24f))
                     .statusBarsPadding()
             )
+            }
+            YatraBannerAd()
         }
     }
 }

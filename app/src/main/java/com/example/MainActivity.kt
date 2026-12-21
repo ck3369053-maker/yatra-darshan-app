@@ -9,6 +9,7 @@ import coil.Coil
 import coil.ImageLoader
 import coil.disk.DiskCache
 import coil.memory.MemoryCache
+import com.example.ads.AdMobManager
 import com.example.data.media.PlacePhotoService
 import com.example.ui.YatraDarshanApp
 
@@ -47,6 +48,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         YatraImageLoaderHolder.ensureInitialized(this)
+        AdMobManager.initialize(this)
         enableEdgeToEdge()
         setContent {
             YatraDarshanApp()
