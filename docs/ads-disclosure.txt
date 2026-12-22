@@ -1,0 +1,25 @@
+YatraDarshan - Ads Disclosure
+Effective Date: December 21, 2026
+
+App Name: YatraDarshan
+Package: com.yatradarshan.app
+Developer: Chandan Kumar (Authentic Appmaker Chandan)
+Contact Email: ck3369053@gmail.com
+
+YatraDarshan is a free tourist discovery application supported by advertisements served by Google AdMob.
+
+1. Types of Ads Displayed
+- Banner Ads: Displayed cleanly at the bottom of the Home screen and Place Detail screen.
+- Interstitial Ads: Full-screen ads displayed occasionally (every 3rd place detail click) to keep the experience unobtrusive.
+
+2. Advertising Data & Personalization
+Google AdMob may use device identifiers (such as the Android Advertising ID), approximate location inferred from IP address, and basic ad-interaction diagnostics to serve personalized or non-personalized ads and prevent invalid traffic.
+
+3. Your Ad Choices & Opt-Out
+You can manage ad personalization or reset/delete your Advertising ID anytime via:
+- Android Settings -> Google -> Ads
+- Google Ad Settings: https://adssettings.google.com/
+
+4. More Information
+Google Privacy Policy: https://policies.google.com/privacy
+For any questions regarding ads in YatraDarshan, please email ck3369053@gmail.com.
