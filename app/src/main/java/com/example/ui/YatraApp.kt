@@ -68,6 +68,7 @@ import com.example.ui.screens.FavoritesScreen
 import com.example.ui.screens.HomeScreen
 import com.example.ui.screens.MapScreen
 import com.example.ui.screens.PlaceDetailScreen
+import com.example.ui.screens.PrivacyPolicyScreen
 import com.example.ui.screens.StatePlacesScreen
 import com.example.ui.theme.YatraDarshanTheme
 import com.example.ui.viewmodel.YatraViewModel
@@ -79,6 +80,7 @@ object YatraRoutes {
     const val FAVORITES = "favorites"
     const val DETAIL_PATTERN = "place_detail/{placeId}"
     const val STATE_PLACES_PATTERN = "state_places/{stateId}"
+    const val PRIVACY_POLICY = "privacy_policy"
 
     fun detail(placeId: String): String = "place_detail/$placeId"
     fun statePlaces(stateId: String): String = "state_places/$stateId"
@@ -210,6 +212,10 @@ fun YatraDarshanApp(
                     onRateUsClick = {
                         scope.launch { drawerState.close() }
                         showRateUsDialog = true
+                    },
+                    onPrivacyPolicyClick = {
+                        scope.launch { drawerState.close() }
+                        navController.navigate(YatraRoutes.PRIVACY_POLICY)
                     },
                     onCloseDrawer = {
                         scope.launch { drawerState.close() }
@@ -385,6 +391,13 @@ fun YatraDarshanApp(
                                             onRequestLocationPermission = requestLocation
                                         )
                                     }
+                                }
+
+                                composable(YatraRoutes.PRIVACY_POLICY) {
+                                    PrivacyPolicyScreen(
+                                        language = uiState.language,
+                                        onBack = { navController.popBackStack() }
+                                    )
                                 }
                             }
                         }

@@ -282,4 +282,12 @@ object BilingualUi {
         "Hindi voice data not found; using device default voice.",
         "हिंदी आवाज़ डेटा उपलब्ध नहीं है; डिवाइस की डिफ़ॉल्ट आवाज़ उपयोग की जा रही है।"
     )
+
+    // Privacy Policy & Ads Disclosure
+    val drawerPrivacyPolicy = LocalizedText("Privacy Policy", "गोपनीयता नीति")
+    val drawerPrivacyPolicySubtitle = LocalizedText(
+        "Data safety, GPS & AdMob disclosure",
+        "डेटा सुरक्षा, GPS व AdMob विज्ञापन जानकारी"
+    )
+    val privacyPolicyTitle = LocalizedText("Privacy Policy", "गोपनीयता नीति")
 }
